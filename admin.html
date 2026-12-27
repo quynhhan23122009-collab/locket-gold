@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin demo | Locket Gold</title><link rel="stylesheet" href="style.css"></head>
+<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">L</span><span>LOCKET <b>GOLD</b> / ADMIN DEMO</span></a><a href="index.html">← Về cửa hàng</a></header>
+<main class="section" style="max-width:1100px;margin:auto">
+<div class="section-heading"><div class="eyebrow">LOCAL DEMO</div><h2>Quản lý <em>yêu cầu</em></h2><p>Dữ liệu chỉ đọc được trên trình duyệt và thiết bị đã tạo yêu cầu. Đây không phải hệ thống quản trị an toàn cho cửa hàng thật.</p></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px"><button class="button primary" id="refresh">Làm mới</button><button class="button outline" id="export">Xuất CSV</button><button class="button outline" id="clear">Xóa dữ liệu demo</button></div>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left"><thead><tr><th style="padding:12px">Mã</th><th>Khách hàng</th><th>Liên hệ</th><th>Gói</th><th>Ghi chú</th><th>Ngày tạo</th></tr></thead><tbody id="orders"></tbody></table></div>
+<p id="empty" style="color:#aaa;margin-top:20px">Chưa có yêu cầu trên trình duyệt này.</p>
+</main><script>
+const read=()=>JSON.parse(localStorage.getItem('locketGoldOrders')||'[]');
+function render(){const data=read();document.querySelector('#orders').innerHTML=data.map(o=>`<tr style="border-top:1px solid #39352a"><td style="padding:12px">${esc(o.id)}</td><td>${esc(o.customer)}</td><td>${esc(o.contact)}</td><td>${esc(o.plan)}</td><td>${esc(o.note||'')}</td><td>${new Date(o.createdAt).toLocaleString('vi-VN')}</td></tr>`).join('');document.querySelector('#empty').hidden=data.length>0}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelector('#refresh').onclick=render;
+document.querySelector('#clear').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu demo trên trình duyệt này?')){localStorage.removeItem('locketGoldOrders');render()}};
+document.querySelector('#export').onclick=()=>{const rows=read();if(!rows.length)return alert('Chưa có dữ liệu');const cols=['id','customer','contact','plan','note','createdAt','status'];const csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='locket-gold-orders-demo.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script></body></html>
